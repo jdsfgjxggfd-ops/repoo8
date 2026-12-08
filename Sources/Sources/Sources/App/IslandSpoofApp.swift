@@ -12,9 +12,9 @@ struct IslandSpoofApp: App {
 }
 
 enum PresetCategory: String, CaseIterable, Identifiable {
+    case system = "Hệ thống & Kết nối"
     case comm = "Liên lạc & Giải trí"
     case clock = "Đồng hồ & Ghi hình"
-    case system = "Hệ thống & Kết nối"
     case travel = "Di chuyển & Theo dõi"
 
     var id: String { rawValue }
@@ -39,17 +39,17 @@ struct IslandPreset: Identifiable {
 
 @MainActor
 final class IslandController: ObservableObject {
-    @Published var style: IslandStyle = .call
-    @Published var title: String = "Đang gọi"
-    @Published var subtitle: String = "Di động • HD"
+    @Published var style: IslandStyle = .hotspot
+    @Published var title: String = "Điểm truy cập cá nhân"
+    @Published var subtitle: String = "1 thiết bị đang kết nối"
     @Published var compactTrailing: String = ""
-    @Published var iconName: String = "phone.fill"
+    @Published var iconName: String = "personalhotspot"
     @Published var tint: IslandTint = .green
-    @Published var useLiveTimer: Bool = true
+    @Published var useLiveTimer: Bool = false
     @Published var isCountdown: Bool = false
     @Published var countdownMinutes: Double = 15
     @Published var showProgress: Bool = false
-    @Published var progress: Double = 0.72
+    @Published var progress: Double = 0.88
     @Published var autoActivateOnPreset: Bool = true
     @Published var isActive: Bool = false
     @Published var statusNote: String = "Chạm bất kỳ mẫu nào để bật ngay"
@@ -57,42 +57,42 @@ final class IslandController: ObservableObject {
     private var currentActivity: Activity<IslandAttributes>?
 
     let presets: [IslandPreset] = [
+        // Hệ thống & Kết nối
+        IslandPreset(category: .system, name: "Điểm truy cập cá nhân", style: .hotspot, title: "Điểm truy cập cá nhân", subtitle: "1 thiết bị đang kết nối", compactTrailing: "", iconName: "personalhotspot", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .system, name: "Đang sạc pin", style: .battery, title: "Đang sạc", subtitle: "Sạc pin được tối ưu hóa", compactTrailing: "", iconName: "bolt.fill", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.96),
+        IslandPreset(category: .system, name: "Pin yếu 10%", style: .battery, title: "Pin yếu", subtitle: "Còn lại 10% pin", compactTrailing: "", iconName: "bolt.slash.fill", tint: .red, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.10),
+        IslandPreset(category: .system, name: "AirPods Pro", style: .airpods, title: "AirPods Pro", subtitle: "Đã kết nối", compactTrailing: "", iconName: "airpodspro", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.88),
+        IslandPreset(category: .system, name: "AirDrop", style: .airdrop, title: "AirDrop", subtitle: "Đang nhận 3 ảnh...", compactTrailing: "", iconName: "dot.radiowaves.left.and.right", tint: .blue, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: true, progress: 0.72),
+        IslandPreset(category: .system, name: "Đèn pin", style: .status, title: "Đèn pin", subtitle: "Đang bật", compactTrailing: "", iconName: "flashlight.on.fill", tint: .yellow, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.80),
+        IslandPreset(category: .system, name: "Chế độ Im lặng", style: .status, title: "Im lặng", subtitle: "Đã tắt tiếng chuông", compactTrailing: "Im lặng", iconName: "bell.slash.fill", tint: .red, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .system, name: "Chế độ Chuông", style: .status, title: "Chuông", subtitle: "Đã bật âm thanh", compactTrailing: "Chuông", iconName: "bell.fill", tint: .mono, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .system, name: "Không làm phiền", style: .status, title: "Không làm phiền", subtitle: "Tập trung • Đang bật", compactTrailing: "Tập trung", iconName: "moon.fill", tint: .purple, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .system, name: "Face ID", style: .status, title: "Face ID", subtitle: "Đã mở khóa", compactTrailing: "", iconName: "faceid", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+
         // Liên lạc & Giải trí
-        IslandPreset(category: .comm, name: "Cuộc gọi đến", style: .call, title: "Mẹ", subtitle: "iPhone • Cuộc gọi đến", compactTrailing: "Gọi", iconName: "phone.fill", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .comm, name: "Đang gọi điện", style: .call, title: "Đang gọi", subtitle: "Di động • HD", compactTrailing: "", iconName: "phone.fill", tint: .green, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .comm, name: "Đang gọi điện", style: .call, title: "Mẹ", subtitle: "Di động • HD", compactTrailing: "", iconName: "phone.fill", tint: .green, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .comm, name: "Cuộc gọi đến", style: .call, title: "Mẹ", subtitle: "iPhone", compactTrailing: "", iconName: "phone.fill", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
         IslandPreset(category: .comm, name: "Phát nhạc", style: .music, title: "Midnight City", subtitle: "M83 • Apple Music", compactTrailing: "", iconName: "music.note", tint: .pink, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: true, progress: 0.42),
         IslandPreset(category: .comm, name: "SharePlay", style: .call, title: "SharePlay", subtitle: "Đang xem cùng nhau", compactTrailing: "", iconName: "shareplay", tint: .green, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
 
         // Đồng hồ & Ghi hình
         IslandPreset(category: .clock, name: "Hẹn giờ đếm ngược", style: .timer, title: "Hẹn giờ", subtitle: "Đang đếm ngược", compactTrailing: "", iconName: "timer", tint: .orange, useLiveTimer: true, isCountdown: true, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .clock, name: "Bấm giờ", style: .timer, title: "Bấm giờ", subtitle: "Vòng 1", compactTrailing: "", iconName: "stopwatch.fill", tint: .orange, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .clock, name: "Ghi âm", style: .recording, title: "Bản ghi mới", subtitle: "Ghi âm", compactTrailing: "", iconName: "waveform", tint: .red, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .clock, name: "Ghi màn hình", style: .recording, title: "Đang ghi màn hình", subtitle: "Hệ thống", compactTrailing: "", iconName: "record.circle", tint: .red, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-
-        // Hệ thống & Kết nối
-        IslandPreset(category: .system, name: "AirDrop", style: .transfer, title: "AirDrop", subtitle: "Đang nhận 3 ảnh...", compactTrailing: "72%", iconName: "dot.radiowaves.left.and.right", tint: .blue, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: true, progress: 0.72),
-        IslandPreset(category: .system, name: "Đang sạc pin", style: .battery, title: "Đang sạc", subtitle: "Đã tối ưu hóa pin", compactTrailing: "96%", iconName: "bolt.fill", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.96),
-        IslandPreset(category: .system, name: "Pin yếu 10%", style: .battery, title: "Pin yếu", subtitle: "Còn lại 10% pin", compactTrailing: "10%", iconName: "bolt.slash.fill", tint: .red, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.10),
-        IslandPreset(category: .system, name: "AirPods Pro", style: .battery, title: "AirPods Pro", subtitle: "Đã kết nối", compactTrailing: "88%", iconName: "airpodspro", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0.88),
-        IslandPreset(category: .system, name: "Điểm truy cập cá nhân", style: .system, title: "Điểm truy cập cá nhân", subtitle: "1 thiết bị kết nối", compactTrailing: "1", iconName: "personalhotspot", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .system, name: "Đèn pin", style: .transfer, title: "Đèn pin", subtitle: "Độ sáng 80%", compactTrailing: "80%", iconName: "flashlight.on.fill", tint: .yellow, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: true, progress: 0.80),
-        IslandPreset(category: .system, name: "Chế độ Im lặng", style: .system, title: "Im lặng", subtitle: "Đã bật", compactTrailing: "Tắt", iconName: "bell.slash.fill", tint: .red, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .system, name: "Không làm phiền", style: .system, title: "Không làm phiền", subtitle: "Tập trung • Đang bật", compactTrailing: "Bật", iconName: "moon.fill", tint: .purple, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
-        IslandPreset(category: .system, name: "Face ID", style: .system, title: "Face ID", subtitle: "Đã xác thực", compactTrailing: "OK", iconName: "faceid", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .clock, name: "Bấm giờ", style: .timer, title: "Bấm giờ", subtitle: "Đang chạy", compactTrailing: "", iconName: "stopwatch.fill", tint: .orange, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .clock, name: "Ghi âm", style: .recording, title: "Bản ghi mới", subtitle: "Ghi âm", compactTrailing: "", iconName: "waveform", tint: .orange, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .clock, name: "Ghi màn hình", style: .recording, title: "Ghi màn hình", subtitle: "Đang ghi", compactTrailing: "", iconName: "record.circle", tint: .red, useLiveTimer: true, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
 
         // Di chuyển & Theo dõi
-        IslandPreset(category: .travel, name: "Chỉ đường Bản đồ", style: .maps, title: "Rẽ phải 200 m", subtitle: "Đường Nguyễn Huệ", compactTrailing: "200m", iconName: "arrow.turn.up.right", tint: .mono, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
+        IslandPreset(category: .travel, name: "Chỉ đường Bản đồ", style: .maps, title: "Rẽ phải", subtitle: "Đường Nguyễn Huệ", compactTrailing: "200 m", iconName: "arrow.turn.up.right", tint: .mono, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: false, progress: 0),
         IslandPreset(category: .travel, name: "Chuyến bay", style: .transfer, title: "SGN → HAN", subtitle: "VN242 • Đúng giờ", compactTrailing: "45p", iconName: "airplane", tint: .cyan, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: true, progress: 0.62),
         IslandPreset(category: .travel, name: "Giao đồ ăn", style: .transfer, title: "Tài xế đang tới", subtitle: "Còn khoảng 6 phút", compactTrailing: "6p", iconName: "bag.fill", tint: .green, useLiveTimer: false, isCountdown: false, countdownMinutes: 15, showProgress: true, progress: 0.78)
     ]
 
     let quickIcons = [
-        "phone.fill", "music.note", "timer", "stopwatch.fill",
-        "waveform", "record.circle", "dot.radiowaves.left.and.right", "bolt.fill",
-        "airpodspro", "personalhotspot", "flashlight.on.fill", "bell.slash.fill",
-        "moon.fill", "faceid", "arrow.turn.up.right", "airplane",
-        "bag.fill", "location.fill", "mic.fill", "video.fill",
-        "shareplay", "car.fill", "lock.shield.fill", "wifi"
+        "personalhotspot", "bolt.fill", "airpodspro", "dot.radiowaves.left.and.right",
+        "flashlight.on.fill", "bell.slash.fill", "bell.fill", "moon.fill",
+        "faceid", "phone.fill", "music.note", "shareplay",
+        "timer", "stopwatch.fill", "waveform", "record.circle",
+        "arrow.turn.up.right", "airplane", "bag.fill", "wifi"
     ]
 
     init() {
@@ -190,15 +190,12 @@ final class IslandController: ObservableObject {
     private func buildState() -> IslandAttributes.ContentState {
         let now = Date()
         let end = now.addingTimeInterval(max(1, countdownMinutes) * 60)
-        let trailing = showProgress && !useLiveTimer && !isCountdown && compactTrailing.isEmpty
-            ? "\(Int(progress * 100))%"
-            : compactTrailing
 
         return IslandAttributes.ContentState(
             style: style,
             title: title.isEmpty ? "Trạng thái" : title,
             subtitle: subtitle,
-            compactTrailing: trailing,
+            compactTrailing: compactTrailing,
             iconName: iconName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "sparkles" : iconName,
             tint: tint,
             useLiveTimer: useLiveTimer,
@@ -284,7 +281,7 @@ struct ContentView: View {
                     }
                     TextField("Tiêu đề", text: $controller.title)
                     TextField("Phụ đề", text: $controller.subtitle)
-                    TextField("Chữ góc phải khi thu gọn", text: $controller.compactTrailing)
+                    TextField("Chữ góc phải (để trống nếu không cần)", text: $controller.compactTrailing)
                     TextField("Tên SF Symbol", text: $controller.iconName)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -324,9 +321,9 @@ struct ContentView: View {
                         }
                     }
 
-                    Toggle("Hiện thanh tiến trình / Vòng pin", isOn: $controller.showProgress)
+                    Toggle("Hiện thanh tiến trình", isOn: $controller.showProgress)
 
-                    if controller.showProgress || controller.style == .battery || controller.style == .music {
+                    if controller.showProgress || controller.style == .battery || controller.style == .airpods || controller.style == .airdrop || controller.style == .music {
                         VStack(alignment: .leading, spacing: 6) {
                             LabeledContent("Mức phần trăm", value: "\(Int(controller.progress * 100))%")
                             Slider(value: $controller.progress, in: 0...1)
