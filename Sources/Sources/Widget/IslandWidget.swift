@@ -62,10 +62,10 @@ struct IslandSpoofLiveActivity: Widget {
             Image(systemName: "personalhotspot")
                 .resizable()
                 .scaledToFit()
-                .fontWeight(.medium)
-                .frame(width: 24, height: 18)
-                .foregroundStyle(state.tint.color)
-                .padding(.leading, 1)
+                .font(.system(size: 22, weight: .bold))
+                .frame(width: 26, height: 20)
+                .foregroundStyle(Color(red: 0.22, green: 0.89, blue: 0.44))
+                .padding(.leading, 2)
 
         case .music:
             musicArtwork(color: state.tint.color, icon: state.iconName, size: 18, radius: 4)
@@ -260,8 +260,8 @@ struct IslandSpoofLiveActivity: Widget {
 
         case .hotspot:
             Image(systemName: "personalhotspot")
-                .font(.system(size: 26, weight: .medium))
-                .foregroundStyle(state.tint.color)
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Color(red: 0.22, green: 0.89, blue: 0.44))
                 .padding(.leading, 10)
                 .padding(.top, 4)
 
@@ -350,7 +350,7 @@ struct IslandSpoofLiveActivity: Widget {
         case .hotspot:
             Text("Đang bật")
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(state.tint.color)
+                .foregroundStyle(Color(red: 0.22, green: 0.89, blue: 0.44))
                 .padding(.trailing, 10)
                 .padding(.top, 8)
 
