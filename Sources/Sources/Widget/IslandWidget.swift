@@ -41,90 +41,92 @@ struct IslandSpoofLiveActivity: Widget {
     private func minimalView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .music:
-            musicArtwork(color: state.tint.color, icon: state.iconName, size: 16, radius: 4)
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 17, radius: 4)
         case .battery:
             Image(systemName: batterySymbol(for: state))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(state.tint.color)
         default:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(state.tint.color)
         }
     }
 
-    // MARK: - Compact Leading (cỡ 14pt chuẩn gọn như bản cũ)
+    // MARK: - Compact Leading
 
     @ViewBuilder
     private func compactLeadingView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .hotspot:
             Image(systemName: "personalhotspot")
-                .font(.system(size: 14, weight: .semibold))
-                .symbolRenderingMode(.hierarchical)
+                .resizable()
+                .scaledToFit()
+                .fontWeight(.medium)
+                .frame(width: 24, height: 18)
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 1)
 
         case .music:
-            musicArtwork(color: state.tint.color, icon: state.iconName, size: 16, radius: 4)
-                .padding(.leading, 3)
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 18, radius: 4)
+                .padding(.leading, 1)
 
         case .recording:
             if state.iconName == "record.circle" {
                 Image(systemName: "record.circle")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(state.tint.color)
-                    .padding(.leading, 4)
+                    .padding(.leading, 1)
             } else {
-                waveformBars(color: state.tint.color, heights: [4, 9, 6, 10], barWidth: 1.6, spacing: 1.2)
-                    .padding(.leading, 4)
+                waveformBars(color: state.tint.color, heights: [5, 11, 7, 12], barWidth: 1.8, spacing: 1.4)
+                    .padding(.leading, 2)
             }
 
         case .battery:
             Image(systemName: state.tint == .red ? "battery.25percent" : "bolt.fill")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 2)
 
         case .airpods:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .regular))
+                .font(.system(size: 18, weight: .regular))
                 .foregroundStyle(.white)
-                .padding(.leading, 4)
+                .padding(.leading, 1)
 
         case .airdrop:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 1)
 
         case .call:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 2)
 
         case .timer:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 1)
 
         case .maps:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 2)
 
         case .status, .transfer:
             Image(systemName: state.iconName)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 4)
+                .padding(.leading, 1)
         }
     }
 
-    // MARK: - Compact Trailing (thay EmptyView bằng dấu chấm đen 2pt để giữ nguyên vạch sóng SIM)
+    // MARK: - Compact Trailing
 
     @ViewBuilder
     private func compactTrailingView(state: IslandAttributes.ContentState) -> some View {
@@ -137,7 +139,7 @@ struct IslandSpoofLiveActivity: Widget {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: 24, alignment: .trailing)
-                    .padding(.trailing, 3)
+                    .padding(.trailing, 2)
             } else {
                 invisibleTrailing()
             }
@@ -151,7 +153,7 @@ struct IslandSpoofLiveActivity: Widget {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: 24, alignment: .trailing)
-                    .padding(.trailing, 3)
+                    .padding(.trailing, 2)
             } else {
                 invisibleTrailing()
             }
@@ -168,12 +170,12 @@ struct IslandSpoofLiveActivity: Widget {
                 compactTimer(state: state)
             } else {
                 waveformBars(color: state.tint.color, heights: [4, 9, 12, 7], barWidth: 1.7, spacing: 1.3)
-                    .padding(.trailing, 3)
+                    .padding(.trailing, 2)
             }
 
         case .music:
             waveformBars(color: state.tint.color, heights: [4, 10, 6, 11], barWidth: 1.7, spacing: 1.3)
-                .padding(.trailing, 3)
+                .padding(.trailing, 2)
 
         case .timer:
             compactTimer(state: state)
@@ -184,11 +186,11 @@ struct IslandSpoofLiveActivity: Widget {
                 .monospacedDigit()
                 .foregroundStyle(state.tint.color)
                 .lineLimit(1)
-                .padding(.trailing, 3)
+                .padding(.trailing, 2)
 
         case .airpods, .airdrop:
-            progressRing(progress: state.progress, color: state.tint.color, size: 14, lineWidth: 2.0, showNumber: false)
-                .padding(.trailing, 3)
+            progressRing(progress: state.progress, color: state.tint.color, size: 15, lineWidth: 2.0, showNumber: false)
+                .padding(.trailing, 2)
 
         case .maps:
             let shortText = state.compactTrailing.replacingOccurrences(of: " ", with: "")
@@ -200,7 +202,7 @@ struct IslandSpoofLiveActivity: Widget {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: 28, alignment: .trailing)
-                    .padding(.trailing, 3)
+                    .padding(.trailing, 2)
             } else {
                 invisibleTrailing()
             }
@@ -214,7 +216,7 @@ struct IslandSpoofLiveActivity: Widget {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: 26, alignment: .trailing)
-                    .padding(.trailing, 3)
+                    .padding(.trailing, 2)
             } else {
                 invisibleTrailing()
             }
@@ -235,7 +237,7 @@ struct IslandSpoofLiveActivity: Widget {
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.trailing)
             .frame(width: 30, alignment: .trailing)
-            .padding(.trailing, 3)
+            .padding(.trailing, 2)
     }
 
     // MARK: - Expanded Leading & Trailing
