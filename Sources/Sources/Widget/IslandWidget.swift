@@ -13,122 +13,121 @@ struct IslandSpoofLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: IslandAttributes.self) { context in
             lockScreenBanner(state: context.state)
-                .activityBackgroundTint(Color.black.opacity(0.92))
-                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let state = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack(spacing: 8) {
-                        Image(systemName: state.iconName)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(state.tint.color)
-                            .frame(width: 30, height: 30)
-                            .background(state.tint.color.opacity(0.16))
-                            .clipShape(Circle())
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(state.title)
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                            if !state.subtitle.isEmpty {
-                                Text(state.subtitle)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.gray)
-                                    .lineLimit(1)
-                            }
-                        }
-                    }
-                    .padding(.leading, 4)
+                    Image(systemName: state.iconName)
+                        .font(.system(size: 20, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(state.tint.color)
+                        .padding(.leading, 8)
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
                     Group {
                         if state.useLiveTimer {
                             Text(state.timerStartDate, style: .timer)
-                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .font(.system(size: 15, weight: .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(state.tint.color)
                                 .multilineTextAlignment(.trailing)
-                                .frame(maxWidth: 68, alignment: .trailing)
+                                .frame(maxWidth: 64, alignment: .trailing)
                         } else if !state.compactTrailing.isEmpty {
                             Text(state.compactTrailing)
-                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .font(.system(size: 15, weight: .medium))
+                                .monospacedDigit()
                                 .foregroundStyle(state.tint.color)
                                 .lineLimit(1)
                         }
                     }
-                    .padding(.trailing, 4)
+                    .padding(.trailing, 8)
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    if state.showProgress {
-                        VStack(spacing: 6) {
-                            ProgressView(value: min(max(state.progress, 0), 1))
-                                .tint(state.tint.color)
-                            HStack {
-                                Text(state.subtitle.isEmpty ? "Đang xử lý" : state.subtitle)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.gray)
+                    VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(state.title)
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            if !state.subtitle.isEmpty {
+                                Text(state.subtitle)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.white.opacity(0.65))
                                     .lineLimit(1)
-                                Spacer()
-                                Text("\(Int(state.progress * 100))%")
-                                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                                    .foregroundStyle(.white)
                             }
                         }
-                        .padding(.horizontal, 6)
-                        .padding(.top, 4)
+
+                        if state.showProgress {
+                            VStack(spacing: 4) {
+                                ProgressView(value: min(max(state.progress, 0), 1))
+                                    .tint(state.tint.color)
+                                HStack {
+                                    Spacer()
+                                    Text("\(Int(state.progress * 100))%")
+                                        .font(.caption.weight(.medium))
+                                        .monospacedDigit()
+                                        .foregroundStyle(.white.opacity(0.75))
+                                }
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 4)
                 }
             } compactLeading: {
                 Image(systemName: state.iconName)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(state.tint.color)
-                    .padding(.leading, 2)
+                    .padding(.leading, 4)
             } compactTrailing: {
                 if state.useLiveTimer {
                     Text(state.timerStartDate, style: .timer)
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 13, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(state.tint.color)
-                        .frame(maxWidth: 46, alignment: .trailing)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 44, alignment: .trailing)
+                        .padding(.trailing, 4)
                 } else {
                     Text(state.compactTrailing.isEmpty ? state.title : state.compactTrailing)
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 13, weight: .medium))
+                        .monospacedDigit()
                         .foregroundStyle(state.tint.color)
                         .lineLimit(1)
-                        .frame(maxWidth: 56, alignment: .trailing)
+                        .frame(maxWidth: 52, alignment: .trailing)
+                        .padding(.trailing, 4)
                 }
             } minimal: {
                 Image(systemName: state.iconName)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(state.tint.color)
             }
-            .keylineTint(state.tint.color.opacity(0.45))
         }
     }
 
     private func lockScreenBanner(state: IslandAttributes.ContentState) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Image(systemName: state.iconName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(state.tint.color)
-                    .frame(width: 34, height: 34)
-                    .background(state.tint.color.opacity(0.16))
-                    .clipShape(Circle())
+                    .font(.system(size: 20, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(state.tint.displayColor)
+                    .frame(width: 28, height: 28)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
                         .lineLimit(1)
                     if !state.subtitle.isEmpty {
                         Text(state.subtitle)
-                            .font(.system(size: 12))
-                            .foregroundStyle(.gray)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                 }
@@ -137,22 +136,24 @@ struct IslandSpoofLiveActivity: Widget {
 
                 if state.useLiveTimer {
                     Text(state.timerStartDate, style: .timer)
-                        .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                        .font(.subheadline.weight(.medium))
                         .monospacedDigit()
-                        .foregroundStyle(state.tint.color)
-                        .frame(maxWidth: 68, alignment: .trailing)
+                        .foregroundStyle(state.tint.displayColor)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 64, alignment: .trailing)
                 } else if !state.compactTrailing.isEmpty {
                     Text(state.compactTrailing)
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(state.tint.color)
+                        .font(.subheadline.weight(.medium))
+                        .monospacedDigit()
+                        .foregroundStyle(state.tint.displayColor)
                 }
             }
 
             if state.showProgress {
                 ProgressView(value: min(max(state.progress, 0), 1))
-                    .tint(state.tint.color)
+                    .tint(state.tint.displayColor)
             }
         }
-        .padding(14)
+        .padding(16)
     }
 }
