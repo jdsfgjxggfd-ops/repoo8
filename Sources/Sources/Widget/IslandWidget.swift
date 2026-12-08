@@ -40,145 +40,90 @@ struct IslandSpoofLiveActivity: Widget {
     @ViewBuilder
     private func minimalView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
-        case .hotspot:
-            Circle()
-                .fill(state.tint.color)
-                .frame(width: 20, height: 20)
-                .overlay {
-                    Image(systemName: "personalhotspot")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-        case .recording where state.iconName == "record.circle":
-            screenRecordGlyph(size: 20)
+        case .music:
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 18, radius: 4)
+        case .battery:
+            Image(systemName: batterySymbol(for: state))
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(state.tint.color)
         default:
             Image(systemName: state.iconName)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(state.tint.color)
         }
     }
 
-    // MARK: - Compact Leading
+    // MARK: - Compact Leading (chuẩn icon trần trên nền đen giống Apple)
 
     @ViewBuilder
     private func compactLeadingView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .hotspot:
-            Circle()
-                .fill(state.tint.color)
-                .frame(width: 24, height: 24)
-                .overlay {
-                    Image(systemName: "personalhotspot")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .padding(.leading, 2)
-
-        case .call:
-            if state.useLiveTimer {
-                HStack(spacing: 4) {
-                    Image(systemName: state.iconName)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(state.tint.color)
-                    timerView(state: state, font: .system(size: 13, weight: .medium))
-                        .foregroundStyle(state.tint.color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(width: 38, alignment: .leading)
-                }
-                .padding(.leading, 4)
-            } else {
-                Circle()
-                    .fill(state.tint.color)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: state.iconName)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                    .padding(.leading, 2)
-            }
+            Image(systemName: "personalhotspot")
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 3)
 
         case .music:
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [state.tint.color, Color(red: 0.45, green: 0.18, blue: 0.90)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 22, height: 22)
-                .overlay {
-                    Image(systemName: state.iconName)
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .padding(.leading, 2)
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 19, radius: 4)
+                .padding(.leading, 3)
 
-        case .timer:
-            ZStack {
-                Circle()
-                    .stroke(state.tint.color.opacity(0.32), lineWidth: 2.2)
-                Circle()
-                    .trim(from: 0, to: 0.72)
-                    .stroke(state.tint.color, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Image(systemName: state.iconName)
-                    .font(.system(size: 10, weight: .bold))
+        case .recording:
+            if state.iconName == "record.circle" {
+                Image(systemName: "record.circle")
+                    .font(.system(size: 19, weight: .medium))
                     .foregroundStyle(state.tint.color)
+                    .padding(.leading, 3)
+            } else {
+                waveformBars(color: state.tint.color, heights: [5, 11, 7, 13, 6], barWidth: 2, spacing: 1.6)
+                    .padding(.leading, 4)
             }
-            .frame(width: 22, height: 22)
-            .padding(.leading, 2)
 
         case .battery:
-            Text(state.title)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(state.tint == .red ? state.tint.color : .white)
-                .lineLimit(1)
-                .padding(.leading, 6)
+            Image(systemName: state.tint == .red ? "battery.25percent" : "bolt.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 4)
 
         case .airpods:
             Image(systemName: state.iconName)
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: 18, weight: .regular))
                 .foregroundStyle(.white)
                 .padding(.leading, 4)
 
         case .airdrop:
-            Circle()
-                .fill(state.tint.color)
-                .frame(width: 22, height: 22)
-                .overlay {
-                    Image(systemName: state.iconName)
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .padding(.leading, 2)
+            Image(systemName: state.iconName)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 4)
 
-        case .recording:
-            if state.iconName == "record.circle" {
-                screenRecordGlyph(size: 22)
-                    .padding(.leading, 2)
-            } else {
-                waveformBars(color: state.tint.color, heights: [5, 13, 8, 15, 7], barWidth: 2.2, spacing: 1.8)
-                    .padding(.leading, 4)
-            }
+        case .call:
+            Image(systemName: state.iconName)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 4)
+
+        case .timer:
+            Image(systemName: state.iconName)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 4)
 
         case .maps:
             Image(systemName: state.iconName)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.white)
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
 
         case .status, .transfer:
             Image(systemName: state.iconName)
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: state.iconName == "location.fill" ? 16 : 18, weight: .semibold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
         }
     }
 
-    // MARK: - Compact Trailing
+    // MARK: - Compact Trailing (trống hoàn toàn khi không có số liệu)
 
     @ViewBuilder
     private func compactTrailingView(state: IslandAttributes.ContentState) -> some View {
@@ -186,145 +131,134 @@ struct IslandSpoofLiveActivity: Widget {
         case .hotspot:
             if !state.compactTrailing.isEmpty {
                 Text(state.compactTrailing)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(state.tint.color)
                     .lineLimit(1)
+                    .padding(.trailing, 4)
+            } else {
+                EmptyView()
+            }
+
+        case .status:
+            if !state.compactTrailing.isEmpty {
+                Text(state.compactTrailing)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(state.tint.color)
+                    .lineLimit(1)
+                    .padding(.trailing, 4)
+            } else {
+                EmptyView()
+            }
+
+        case .recording:
+            if state.useLiveTimer {
+                timerView(state: state, font: .system(size: 13, weight: .medium))
+                    .foregroundStyle(state.tint.color)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 46, alignment: .trailing)
                     .padding(.trailing, 4)
             } else {
                 EmptyView()
             }
 
         case .call:
-            waveformBars(
-                color: state.tint.color,
-                secondaryColor: Color.white.opacity(0.85),
-                heights: [5, 11, 16, 9, 14, 6],
-                barWidth: 2.2,
-                spacing: 1.8
-            )
-            .padding(.trailing, 4)
+            if state.useLiveTimer {
+                timerView(state: state, font: .system(size: 13, weight: .medium))
+                    .foregroundStyle(state.tint.color)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 46, alignment: .trailing)
+                    .padding(.trailing, 4)
+            } else {
+                waveformBars(color: state.tint.color, heights: [5, 10, 14, 8, 12, 6], barWidth: 2, spacing: 1.6)
+                    .padding(.trailing, 4)
+            }
 
         case .music:
-            waveformBars(
-                color: state.tint.color,
-                secondaryColor: state.tint.color.opacity(0.75),
-                heights: [6, 14, 9, 17, 11, 7],
-                barWidth: 2.2,
-                spacing: 1.8
-            )
-            .padding(.trailing, 4)
+            waveformBars(color: state.tint.color, heights: [5, 12, 8, 14, 9, 6], barWidth: 2, spacing: 1.6)
+                .padding(.trailing, 4)
 
         case .timer:
             timerView(state: state, font: .system(size: 14, weight: .medium))
                 .foregroundStyle(state.tint.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
                 .multilineTextAlignment(.trailing)
-                .frame(width: 48, alignment: .trailing)
+                .frame(maxWidth: 48, alignment: .trailing)
                 .padding(.trailing, 4)
 
         case .battery:
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
                 Text("\(Int(min(max(state.progress, 0.01), 1.0) * 100))%")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(state.tint.color)
-                appleBatteryIcon(
-                    progress: state.progress,
-                    color: state.tint.color,
-                    charging: state.tint != .red,
-                    scale: 1.0
-                )
-            }
-            .padding(.trailing, 5)
-
-        case .airpods:
-            progressRing(progress: state.progress, color: state.tint.color, size: 22, lineWidth: 2.8, showNumber: false)
-                .padding(.trailing, 3)
-
-        case .airdrop:
-            progressRing(progress: state.progress, color: state.tint.color, size: 22, lineWidth: 2.8, showNumber: false)
-                .padding(.trailing, 3)
-
-        case .recording:
-            if state.useLiveTimer {
-                timerView(state: state, font: .system(size: 14, weight: .medium))
+                Image(systemName: batterySymbol(for: state))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(state.tint.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 46, alignment: .trailing)
-                    .padding(.trailing, 4)
-            } else {
-                EmptyView()
             }
+            .padding(.trailing, 4)
 
-        case .maps:
-            Text(state.compactTrailing)
-                .font(.system(size: 14, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(.white)
-                .lineLimit(1)
+        case .airpods, .airdrop:
+            progressRing(progress: state.progress, color: state.tint.color, size: 18, lineWidth: 2.2, showNumber: false)
                 .padding(.trailing, 4)
 
-        case .status:
+        case .maps, .transfer:
             if !state.compactTrailing.isEmpty {
                 Text(state.compactTrailing)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(state.tint.color)
-                    .lineLimit(1)
-                    .padding(.trailing, 5)
-            } else {
-                EmptyView()
-            }
-
-        case .transfer:
-            if !state.compactTrailing.isEmpty {
-                Text(state.compactTrailing)
-                    .font(.system(size: 14, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(state.tint.color)
                     .lineLimit(1)
                     .padding(.trailing, 4)
             } else {
-                progressRing(progress: state.progress, color: state.tint.color, size: 20, lineWidth: 2.5, showNumber: false)
-                    .padding(.trailing, 4)
+                EmptyView()
             }
         }
     }
 
-    // MARK: - Expanded Leading / Trailing
+    // MARK: - Expanded Leading & Trailing (cân 2 bên camera, không để trống đen)
 
     @ViewBuilder
     private func expandedLeading(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .music:
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [state.tint.color, Color(red: 0.45, green: 0.18, blue: 0.90)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 48, height: 48)
-                .overlay {
-                    Image(systemName: state.iconName)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(.white)
-                }
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 42, radius: 10)
                 .padding(.leading, 8)
                 .padding(.top, 4)
 
-        case .maps:
+        case .call:
+            Image(systemName: "person.crop.circle.fill")
+                .font(.system(size: 34))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.leading, 8)
+                .padding(.top, 2)
+
+        case .hotspot:
+            Image(systemName: "personalhotspot")
+                .font(.system(size: 26, weight: .medium))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 10)
+                .padding(.top, 4)
+
+        case .battery:
+            Image(systemName: batterySymbol(for: state))
+                .font(.system(size: 24, weight: .medium))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 10)
+                .padding(.top, 4)
+
+        case .airpods:
             Image(systemName: state.iconName)
-                .font(.system(size: 30, weight: .bold))
+                .font(.system(size: 26, weight: .regular))
                 .foregroundStyle(.white)
                 .padding(.leading, 10)
                 .padding(.top, 4)
 
         default:
-            EmptyView()
+            Image(systemName: state.iconName)
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(state.tint.color)
+                .padding(.leading, 10)
+                .padding(.top, 4)
         }
     }
 
@@ -332,26 +266,80 @@ struct IslandSpoofLiveActivity: Widget {
     private func expandedTrailing(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .music:
-            waveformBars(
-                color: state.tint.color,
-                secondaryColor: state.tint.color.opacity(0.75),
-                heights: [10, 20, 12, 24, 16, 9],
-                barWidth: 3.0,
-                spacing: 2.5
-            )
-            .padding(.trailing, 10)
-            .padding(.top, 10)
+            waveformBars(color: state.tint.color, heights: [8, 18, 11, 20, 14, 8], barWidth: 2.6, spacing: 2.2)
+                .padding(.trailing, 10)
+                .padding(.top, 10)
 
-        case .maps:
-            Text(state.compactTrailing)
-                .font(.system(size: 16, weight: .semibold))
+        case .call:
+            if state.useLiveTimer {
+                timerView(state: state, font: .system(size: 15, weight: .medium))
+                    .foregroundStyle(state.tint.color)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 64, alignment: .trailing)
+                    .padding(.trailing, 10)
+                    .padding(.top, 8)
+            } else {
+                waveformBars(color: state.tint.color, heights: [6, 14, 18, 10, 16, 7], barWidth: 2.4, spacing: 2)
+                    .padding(.trailing, 10)
+                    .padding(.top, 10)
+            }
+
+        case .battery:
+            Text("\(Int(min(max(state.progress, 0.01), 1.0) * 100))%")
+                .font(.system(size: 20, weight: .semibold))
                 .monospacedDigit()
-                .foregroundStyle(Color(red: 0.19, green: 0.82, blue: 0.35))
+                .foregroundStyle(state.tint.color)
+                .padding(.trailing, 10)
+                .padding(.top, 6)
+
+        case .airpods, .airdrop:
+            progressRing(progress: state.progress, color: state.tint.color, size: 30, lineWidth: 3.2, showNumber: true)
+                .padding(.trailing, 10)
+                .padding(.top, 4)
+
+        case .recording:
+            if state.useLiveTimer {
+                timerView(state: state, font: .system(size: 15, weight: .medium))
+                    .foregroundStyle(state.tint.color)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 64, alignment: .trailing)
+                    .padding(.trailing, 10)
+                    .padding(.top, 8)
+            } else {
+                Text("Đang ghi")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(state.tint.color)
+                    .padding(.trailing, 10)
+                    .padding(.top, 8)
+            }
+
+        case .timer:
+            Text(state.title)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(state.tint.color)
+                .lineLimit(1)
+                .padding(.trailing, 10)
+                .padding(.top, 8)
+
+        case .hotspot:
+            Text("Đang bật")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(state.tint.color)
                 .padding(.trailing, 10)
                 .padding(.top, 8)
 
         default:
-            EmptyView()
+            if !state.compactTrailing.isEmpty {
+                Text(state.compactTrailing)
+                    .font(.system(size: 15, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(state.tint.color)
+                    .lineLimit(1)
+                    .padding(.trailing, 10)
+                    .padding(.top, 8)
+            } else {
+                EmptyView()
+            }
         }
     }
 
@@ -360,114 +348,65 @@ struct IslandSpoofLiveActivity: Widget {
     @ViewBuilder
     private func expandedBottom(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
-        case .hotspot:
-            HStack(spacing: 14) {
-                Circle()
-                    .fill(state.tint.color)
-                    .frame(width: 42, height: 42)
-                    .overlay {
-                        Image(systemName: "personalhotspot")
-                            .font(.system(size: 21, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.title)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(state.subtitle.isEmpty ? "1 thiết bị đang kết nối" : state.subtitle)
-                        .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.65))
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                Image(systemName: "wifi")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(state.tint.color)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-
         case .call:
             HStack(spacing: 12) {
-                Circle()
-                    .fill(Color.white.opacity(0.22))
-                    .frame(width: 44, height: 44)
-                    .overlay {
-                        Image(systemName: "person.fill")
-                            .font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(state.subtitle.isEmpty ? "iPhone" : state.subtitle)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(state.useLiveTimer ? state.tint.color : .white.opacity(0.6))
-                        .lineLimit(1)
                     Text(state.title)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
+                    if !state.subtitle.isEmpty {
+                        Text(state.subtitle)
+                            .font(.system(size: 13))
+                            .foregroundStyle(.white.opacity(0.65))
+                            .lineLimit(1)
+                    }
                 }
-
                 Spacer()
-
                 HStack(spacing: 10) {
-                    circleButton(icon: "phone.down.fill", bg: Color(red: 1.0, green: 0.27, blue: 0.23), fg: .white, size: 42)
+                    circleButton(icon: "phone.down.fill", bg: Color(red: 1.0, green: 0.27, blue: 0.23), fg: .white, size: 38)
                     circleButton(
                         icon: state.useLiveTimer ? "speaker.wave.2.fill" : "phone.fill",
                         bg: state.useLiveTimer ? Color.white.opacity(0.22) : Color(red: 0.19, green: 0.82, blue: 0.35),
                         fg: .white,
-                        size: 42
+                        size: 38
                     )
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 6)
 
         case .music:
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(state.title)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                         if !state.subtitle.isEmpty {
                             Text(state.subtitle)
-                                .font(.system(size: 13))
+                                .font(.system(size: 12))
                                 .foregroundStyle(.white.opacity(0.65))
                                 .lineLimit(1)
                         }
                     }
                     Spacer()
                     Image(systemName: "airplayaudio")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(.white.opacity(0.75))
                 }
 
-                VStack(spacing: 4) {
-                    appleProgressBar(progress: state.progress, color: .white, height: 5)
-                    HStack {
-                        Text("1:24")
-                        Spacer()
-                        Text("-2:10")
-                    }
-                    .font(.system(size: 11, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.55))
-                }
+                ProgressView(value: min(max(state.progress, 0), 1))
+                    .tint(.white)
 
-                HStack(spacing: 36) {
+                HStack(spacing: 34) {
                     Image(systemName: "backward.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                     Image(systemName: "pause.fill")
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.system(size: 22, weight: .bold))
                     Image(systemName: "forward.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.top, 2)
@@ -478,284 +417,98 @@ struct IslandSpoofLiveActivity: Widget {
         case .timer:
             HStack(spacing: 12) {
                 HStack(spacing: 10) {
-                    circleButton(icon: "pause.fill", bg: state.tint.color.opacity(0.28), fg: state.tint.color, size: 44)
-                    circleButton(icon: "xmark", bg: Color.white.opacity(0.20), fg: .white, size: 44)
+                    circleButton(icon: "pause.fill", bg: state.tint.color.opacity(0.26), fg: state.tint.color, size: 40)
+                    circleButton(icon: "xmark", bg: Color.white.opacity(0.18), fg: .white, size: 40)
                 }
-
                 Spacer()
-
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(state.title)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(state.tint.color)
-                        .lineLimit(1)
-                    timerView(state: state, font: .system(size: 32, weight: .light))
-                        .foregroundStyle(state.tint.color)
-                        .multilineTextAlignment(.trailing)
-                }
+                timerView(state: state, font: .system(size: 28, weight: .light))
+                    .foregroundStyle(state.tint.color)
+                    .multilineTextAlignment(.trailing)
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-
-        case .battery:
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.title)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    if !state.subtitle.isEmpty {
-                        Text(state.subtitle)
-                            .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.65))
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer()
-
-                HStack(spacing: 8) {
-                    Text("\(Int(min(max(state.progress, 0.01), 1.0) * 100))%")
-                        .font(.system(size: 22, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(state.tint.color)
-                    appleBatteryIcon(
-                        progress: state.progress,
-                        color: state.tint.color,
-                        charging: state.tint != .red,
-                        scale: 1.45
-                    )
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-
-        case .airpods:
-            HStack(spacing: 14) {
-                Image(systemName: state.iconName)
-                    .font(.system(size: 32, weight: .medium))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.title)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(state.subtitle.isEmpty ? "Đã kết nối" : state.subtitle)
-                        .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.65))
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                progressRing(progress: state.progress, color: state.tint.color, size: 38, lineWidth: 4.0, showNumber: true)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-
-        case .airdrop:
-            HStack(spacing: 14) {
-                Circle()
-                    .fill(state.tint.color)
-                    .frame(width: 42, height: 42)
-                    .overlay {
-                        Image(systemName: state.iconName)
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.title)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    if !state.subtitle.isEmpty {
-                        Text(state.subtitle)
-                            .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.65))
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer()
-
-                progressRing(progress: state.progress, color: state.tint.color, size: 36, lineWidth: 3.8, showNumber: true)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            .padding(.bottom, 6)
 
         case .recording:
             HStack(spacing: 12) {
-                if state.iconName == "record.circle" {
-                    screenRecordGlyph(size: 36)
-                } else {
-                    waveformBars(color: state.tint.color, heights: [8, 22, 12, 26, 14, 10], barWidth: 3.0, spacing: 2.5)
-                        .frame(width: 38)
-                }
-
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.title)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    if state.useLiveTimer {
-                        timerView(state: state, font: .system(size: 14, weight: .medium))
-                            .foregroundStyle(state.tint.color)
-                    } else if !state.subtitle.isEmpty {
+                    if !state.subtitle.isEmpty {
                         Text(state.subtitle)
                             .font(.system(size: 13))
                             .foregroundStyle(.white.opacity(0.65))
+                            .lineLimit(1)
                     }
                 }
-
                 Spacer()
-
-                circleButton(icon: "stop.fill", bg: Color(red: 1.0, green: 0.27, blue: 0.23), fg: .white, size: 40)
+                circleButton(icon: "stop.fill", bg: Color(red: 1.0, green: 0.27, blue: 0.23), fg: .white, size: 36)
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            .padding(.bottom, 6)
 
-        case .maps:
-            VStack(alignment: .leading, spacing: 3) {
-                Text(state.title)
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                if !state.subtitle.isEmpty {
-                    Text(state.subtitle)
-                        .font(.system(size: 14))
-                        .foregroundStyle(.white.opacity(0.72))
+        default:
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(state.title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
                         .lineLimit(1)
+                    if !state.subtitle.isEmpty {
+                        Text(state.subtitle)
+                            .font(.system(size: 13))
+                            .foregroundStyle(.white.opacity(0.65))
+                            .lineLimit(1)
+                    }
+                }
+                if state.showProgress {
+                    ProgressView(value: min(max(state.progress, 0), 1))
+                        .tint(state.tint.color)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
-            .padding(.bottom, 8)
-
-        case .status:
-            HStack(spacing: 14) {
-                Image(systemName: state.iconName)
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(state.tint.color)
-                    .frame(width: 38, height: 38)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.title)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    if !state.subtitle.isEmpty {
-                        Text(state.subtitle)
-                            .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.65))
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer()
-
-                if state.showProgress {
-                    Text("\(Int(state.progress * 100))%")
-                        .font(.system(size: 15, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(state.tint.color)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-
-        case .transfer:
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    Image(systemName: state.iconName)
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(state.tint.color)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(state.title)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        if !state.subtitle.isEmpty {
-                            Text(state.subtitle)
-                                .font(.system(size: 13))
-                                .foregroundStyle(.white.opacity(0.68))
-                                .lineLimit(1)
-                        }
-                    }
-
-                    Spacer()
-
-                    if !state.compactTrailing.isEmpty {
-                        Text(state.compactTrailing)
-                            .font(.system(size: 15, weight: .semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(state.tint.color)
-                    }
-                }
-
-                if state.showProgress {
-                    appleProgressBar(progress: state.progress, color: state.tint.color, height: 6)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.bottom, 6)
         }
     }
 
-    // MARK: - Apple Native Visual Components
+    // MARK: - Helpers
 
-    private func appleBatteryIcon(progress: Double, color: Color, charging: Bool, scale: CGFloat) -> some View {
-        let clamped = min(max(progress, 0.08), 1.0)
-        let bodyW: CGFloat = 24 * scale
-        let bodyH: CGFloat = 12 * scale
-        let innerMaxW: CGFloat = 20 * scale
-        let innerH: CGFloat = 8 * scale
-
-        return HStack(spacing: 1.2 * scale) {
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 3.2 * scale, style: .continuous)
-                    .stroke(Color.white.opacity(0.45), lineWidth: 1.1 * scale)
-                    .frame(width: bodyW, height: bodyH)
-
-                RoundedRectangle(cornerRadius: 1.8 * scale, style: .continuous)
-                    .fill(color)
-                    .frame(width: max(3 * scale, innerMaxW * CGFloat(clamped)), height: innerH)
-                    .padding(.leading, 2 * scale)
-
-                if charging {
-                    Image(systemName: "bolt.fill")
-                        .font(.system(size: 7.5 * scale, weight: .black))
-                        .foregroundStyle(.black)
-                        .frame(width: bodyW, height: bodyH)
-                }
-            }
-
-            Capsule()
-                .fill(Color.white.opacity(0.45))
-                .frame(width: 1.6 * scale, height: 4.2 * scale)
+    private func batterySymbol(for state: IslandAttributes.ContentState) -> String {
+        if state.tint != .red {
+            return "battery.100percent.bolt"
+        }
+        switch state.progress {
+        case ..<0.30: return "battery.25percent"
+        case ..<0.60: return "battery.50percent"
+        case ..<0.85: return "battery.75percent"
+        default: return "battery.100percent"
         }
     }
 
-    private func screenRecordGlyph(size: CGFloat) -> some View {
-        let red = Color(red: 1.0, green: 0.27, blue: 0.23)
-        return ZStack {
-            Circle()
-                .stroke(red, lineWidth: max(1.8, size * 0.09))
-            Circle()
-                .fill(red)
-                .padding(size * 0.22)
-        }
-        .frame(width: size, height: size)
+    private func musicArtwork(color: Color, icon: String, size: CGFloat, radius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [color, Color(red: 0.45, green: 0.18, blue: 0.90)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .frame(width: size, height: size)
+            .overlay {
+                Image(systemName: icon)
+                    .font(.system(size: size * 0.48, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
     }
 
     private func progressRing(progress: Double, color: Color, size: CGFloat, lineWidth: CGFloat, showNumber: Bool) -> some View {
         let clamped = min(max(progress, 0.05), 1.0)
         return ZStack {
             Circle()
-                .stroke(color.opacity(0.26), lineWidth: lineWidth)
+                .stroke(color.opacity(0.28), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: CGFloat(clamped))
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -770,11 +523,11 @@ struct IslandSpoofLiveActivity: Widget {
         .frame(width: size, height: size)
     }
 
-    private func waveformBars(color: Color, secondaryColor: Color? = nil, heights: [CGFloat], barWidth: CGFloat, spacing: CGFloat) -> some View {
+    private func waveformBars(color: Color, heights: [CGFloat], barWidth: CGFloat, spacing: CGFloat) -> some View {
         HStack(spacing: spacing) {
             ForEach(Array(heights.enumerated()), id: \.offset) { item in
                 Capsule()
-                    .fill(item.offset % 2 == 0 ? color : (secondaryColor ?? color.opacity(0.8)))
+                    .fill(item.offset % 2 == 0 ? color : color.opacity(0.75))
                     .frame(width: barWidth, height: item.element)
             }
         }
@@ -789,21 +542,6 @@ struct IslandSpoofLiveActivity: Widget {
                     .font(.system(size: size * 0.42, weight: .semibold))
                     .foregroundStyle(fg)
             }
-    }
-
-    private func appleProgressBar(progress: Double, color: Color, height: CGFloat) -> some View {
-        let clamped = min(max(progress, 0.04), 1.0)
-        return ZStack(alignment: .leading) {
-            Capsule()
-                .fill(Color.white.opacity(0.22))
-                .frame(height: height)
-            GeometryReader { geo in
-                Capsule()
-                    .fill(color)
-                    .frame(width: max(height, geo.size.width * CGFloat(clamped)), height: height)
-            }
-            .frame(height: height)
-        }
     }
 
     @ViewBuilder
@@ -825,21 +563,10 @@ struct IslandSpoofLiveActivity: Widget {
     private func lockScreenBanner(state: IslandAttributes.ContentState) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                if state.style == .hotspot {
-                    Circle()
-                        .fill(state.tint.color)
-                        .frame(width: 34, height: 34)
-                        .overlay {
-                            Image(systemName: "personalhotspot")
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
-                } else {
-                    Image(systemName: state.iconName)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(state.tint.displayColor)
-                        .frame(width: 30, height: 30)
-                }
+                Image(systemName: state.style == .battery ? batterySymbol(for: state) : state.iconName)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(state.tint.displayColor)
+                    .frame(width: 28, height: 28)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.title)
