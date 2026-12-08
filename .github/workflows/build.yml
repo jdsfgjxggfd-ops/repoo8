@@ -21,6 +21,26 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Fix Source Folders
+        run: |
+          echo "=== Current files ==="
+          find . -not -path './.git/*' -type f
+          mkdir -p _clean/Shared _clean/Widget _clean/App
+          ATTR_FILE=$(find . -not -path './.git/*' -not -path './_clean/*' -iname "*Attributes*.swift" | head -n 1)
+          WIDGET_FILE=$(find . -not -path './.git/*' -not -path './_clean/*' -iname "*Widget*.swift" | head -n 1)
+          APP_FILE=$(find . -not -path './.git/*' -not -path './_clean/*' -iname "*App*.swift" | head -n 1)
+          if [ -z "$ATTR_FILE" ] || [ -z "$WIDGET_FILE" ] || [ -z "$APP_FILE" ]; then
+            echo "Missing Swift file: ATTR=$ATTR_FILE | WIDGET=$WIDGET_FILE | APP=$APP_FILE"
+            exit 1
+          fi
+          cp "$ATTR_FILE" _clean/Shared/IslandAttributes.swift
+          cp "$WIDGET_FILE" _clean/Widget/IslandWidget.swift
+          cp "$APP_FILE" _clean/App/IslandSpoofApp.swift
+          rm -rf Sources
+          mv _clean Sources
+          echo "=== Cleaned Sources ==="
+          find Sources -type f
+
       - name: Install XcodeGen
         run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
 
