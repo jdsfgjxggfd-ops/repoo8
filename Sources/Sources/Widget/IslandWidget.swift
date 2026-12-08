@@ -41,89 +41,90 @@ struct IslandSpoofLiveActivity: Widget {
     private func minimalView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .music:
-            musicArtwork(color: state.tint.color, icon: state.iconName, size: 18, radius: 4)
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 16, radius: 4)
         case .battery:
             Image(systemName: batterySymbol(for: state))
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(state.tint.color)
         default:
             Image(systemName: state.iconName)
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(state.tint.color)
         }
     }
 
-    // MARK: - Compact Leading (chuẩn icon trần trên nền đen giống Apple)
+    // MARK: - Compact Leading (cỡ 14pt chuẩn gọn như bản cũ)
 
     @ViewBuilder
     private func compactLeadingView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .hotspot:
             Image(systemName: "personalhotspot")
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: 14, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(state.tint.color)
-                .padding(.leading, 3)
+                .padding(.leading, 4)
 
         case .music:
-            musicArtwork(color: state.tint.color, icon: state.iconName, size: 19, radius: 4)
+            musicArtwork(color: state.tint.color, icon: state.iconName, size: 16, radius: 4)
                 .padding(.leading, 3)
 
         case .recording:
             if state.iconName == "record.circle" {
                 Image(systemName: "record.circle")
-                    .font(.system(size: 19, weight: .medium))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(state.tint.color)
-                    .padding(.leading, 3)
+                    .padding(.leading, 4)
             } else {
-                waveformBars(color: state.tint.color, heights: [5, 11, 7, 13, 6], barWidth: 2, spacing: 1.6)
+                waveformBars(color: state.tint.color, heights: [4, 9, 6, 10], barWidth: 1.6, spacing: 1.2)
                     .padding(.leading, 4)
             }
 
         case .battery:
             Image(systemName: state.tint == .red ? "battery.25percent" : "bolt.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
 
         case .airpods:
             Image(systemName: state.iconName)
-                .font(.system(size: 18, weight: .regular))
+                .font(.system(size: 14, weight: .regular))
                 .foregroundStyle(.white)
                 .padding(.leading, 4)
 
         case .airdrop:
             Image(systemName: state.iconName)
-                .font(.system(size: 18, weight: .medium))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
 
         case .call:
             Image(systemName: state.iconName)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
 
         case .timer:
             Image(systemName: state.iconName)
-                .font(.system(size: 18, weight: .medium))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
 
         case .maps:
             Image(systemName: state.iconName)
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
 
         case .status, .transfer:
             Image(systemName: state.iconName)
-                .font(.system(size: state.iconName == "location.fill" ? 16 : 18, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(state.tint.color)
                 .padding(.leading, 4)
         }
     }
 
-    // MARK: - Compact Trailing (trống hoàn toàn khi không có số liệu)
+    // MARK: - Compact Trailing (thay EmptyView bằng dấu chấm đen 2pt để giữ nguyên vạch sóng SIM)
 
     @ViewBuilder
     private func compactTrailingView(state: IslandAttributes.ContentState) -> some View {
@@ -131,90 +132,113 @@ struct IslandSpoofLiveActivity: Widget {
         case .hotspot:
             if !state.compactTrailing.isEmpty {
                 Text(state.compactTrailing)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(state.tint.color)
                     .lineLimit(1)
-                    .padding(.trailing, 4)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: 24, alignment: .trailing)
+                    .padding(.trailing, 3)
             } else {
-                EmptyView()
+                invisibleTrailing()
             }
 
         case .status:
-            if !state.compactTrailing.isEmpty {
+            let hiddenDefaults = ["Im lặng", "Chuông", "Tập trung"]
+            if !state.compactTrailing.isEmpty && !hiddenDefaults.contains(state.compactTrailing) {
                 Text(state.compactTrailing)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(state.tint.color)
                     .lineLimit(1)
-                    .padding(.trailing, 4)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: 24, alignment: .trailing)
+                    .padding(.trailing, 3)
             } else {
-                EmptyView()
+                invisibleTrailing()
             }
 
         case .recording:
             if state.useLiveTimer {
-                timerView(state: state, font: .system(size: 13, weight: .medium))
-                    .foregroundStyle(state.tint.color)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 46, alignment: .trailing)
-                    .padding(.trailing, 4)
+                compactTimer(state: state)
             } else {
-                EmptyView()
+                invisibleTrailing()
             }
 
         case .call:
             if state.useLiveTimer {
-                timerView(state: state, font: .system(size: 13, weight: .medium))
-                    .foregroundStyle(state.tint.color)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 46, alignment: .trailing)
-                    .padding(.trailing, 4)
+                compactTimer(state: state)
             } else {
-                waveformBars(color: state.tint.color, heights: [5, 10, 14, 8, 12, 6], barWidth: 2, spacing: 1.6)
-                    .padding(.trailing, 4)
+                waveformBars(color: state.tint.color, heights: [4, 9, 12, 7], barWidth: 1.7, spacing: 1.3)
+                    .padding(.trailing, 3)
             }
 
         case .music:
-            waveformBars(color: state.tint.color, heights: [5, 12, 8, 14, 9, 6], barWidth: 2, spacing: 1.6)
-                .padding(.trailing, 4)
+            waveformBars(color: state.tint.color, heights: [4, 10, 6, 11], barWidth: 1.7, spacing: 1.3)
+                .padding(.trailing, 3)
 
         case .timer:
-            timerView(state: state, font: .system(size: 14, weight: .medium))
-                .foregroundStyle(state.tint.color)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 48, alignment: .trailing)
-                .padding(.trailing, 4)
+            compactTimer(state: state)
 
         case .battery:
-            HStack(spacing: 3) {
-                Text("\(Int(min(max(state.progress, 0.01), 1.0) * 100))%")
-                    .font(.system(size: 13, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(state.tint.color)
-                Image(systemName: batterySymbol(for: state))
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(state.tint.color)
-            }
-            .padding(.trailing, 4)
+            Text("\(Int(min(max(state.progress, 0.01), 1.0) * 100))%")
+                .font(.system(size: 11, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(state.tint.color)
+                .lineLimit(1)
+                .padding(.trailing, 3)
 
         case .airpods, .airdrop:
-            progressRing(progress: state.progress, color: state.tint.color, size: 18, lineWidth: 2.2, showNumber: false)
-                .padding(.trailing, 4)
+            progressRing(progress: state.progress, color: state.tint.color, size: 14, lineWidth: 2.0, showNumber: false)
+                .padding(.trailing, 3)
 
-        case .maps, .transfer:
-            if !state.compactTrailing.isEmpty {
-                Text(state.compactTrailing)
-                    .font(.system(size: 13, weight: .semibold))
+        case .maps:
+            let shortText = state.compactTrailing.replacingOccurrences(of: " ", with: "")
+            if !shortText.isEmpty {
+                Text(shortText)
+                    .font(.system(size: 11, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(state.tint.color)
                     .lineLimit(1)
-                    .padding(.trailing, 4)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: 28, alignment: .trailing)
+                    .padding(.trailing, 3)
             } else {
-                EmptyView()
+                invisibleTrailing()
+            }
+
+        case .transfer:
+            if !state.compactTrailing.isEmpty {
+                Text(state.compactTrailing)
+                    .font(.system(size: 11, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(state.tint.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: 26, alignment: .trailing)
+                    .padding(.trailing, 3)
+            } else {
+                invisibleTrailing()
             }
         }
     }
 
-    // MARK: - Expanded Leading & Trailing (cân 2 bên camera, không để trống đen)
+    private func invisibleTrailing() -> some View {
+        Text(".")
+            .font(.system(size: 6))
+            .foregroundStyle(.black)
+            .frame(width: 2, height: 2)
+    }
+
+    private func compactTimer(state: IslandAttributes.ContentState) -> some View {
+        timerView(state: state, font: .system(size: 11, weight: .medium))
+            .foregroundStyle(state.tint.color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.trailing)
+            .frame(width: 30, alignment: .trailing)
+            .padding(.trailing, 3)
+    }
+
+    // MARK: - Expanded Leading & Trailing
 
     @ViewBuilder
     private func expandedLeading(state: IslandAttributes.ContentState) -> some View {
