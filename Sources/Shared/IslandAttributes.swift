@@ -18,14 +18,14 @@ enum IslandTint: String, Codable, Hashable, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .mono: return .white
-        case .green: return .green
-        case .red: return .red
-        case .blue: return .blue
-        case .orange: return .orange
-        case .purple: return .purple
-        case .yellow: return .yellow
-        case .pink: return .pink
-        case .cyan: return .cyan
+        case .green: return Color(red: 0.19, green: 0.82, blue: 0.35)
+        case .red: return Color(red: 1.00, green: 0.27, blue: 0.23)
+        case .blue: return Color(red: 0.04, green: 0.52, blue: 1.00)
+        case .orange: return Color(red: 1.00, green: 0.62, blue: 0.04)
+        case .purple: return Color(red: 0.75, green: 0.35, blue: 0.95)
+        case .yellow: return Color(red: 1.00, green: 0.84, blue: 0.04)
+        case .pink: return Color(red: 1.00, green: 0.22, blue: 0.37)
+        case .cyan: return Color(red: 0.39, green: 0.82, blue: 1.00)
         }
     }
 
@@ -49,27 +49,33 @@ enum IslandTint: String, Codable, Hashable, CaseIterable, Identifiable {
 }
 
 enum IslandStyle: String, Codable, Hashable, CaseIterable, Identifiable {
+    case hotspot
     case call
     case music
     case timer
-    case maps
-    case recording
     case battery
+    case airpods
+    case airdrop
+    case recording
+    case maps
+    case status
     case transfer
-    case system
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .call: return "Cuộc gọi (nút Nghe/Tắt)"
-        case .music: return "Phát nhạc (sóng + nút phát)"
+        case .hotspot: return "Điểm truy cập cá nhân"
+        case .call: return "Cuộc gọi (sóng + nút Nghe/Tắt)"
+        case .music: return "Phát nhạc (bìa + sóng + điều khiển)"
         case .timer: return "Hẹn giờ / Bấm giờ"
-        case .maps: return "Bản đồ chỉ đường"
+        case .battery: return "Sạc pin / Pin yếu (viên pin ngang)"
+        case .airpods: return "AirPods (vòng tròn pin)"
+        case .airdrop: return "AirDrop (vòng tròn tiến trình)"
         case .recording: return "Ghi âm / Ghi màn hình"
-        case .battery: return "Pin / Sạc / AirPods"
-        case .transfer: return "Tiến trình (AirDrop / Đèn pin / Đơn)"
-        case .system: return "Trạng thái hệ thống"
+        case .maps: return "Bản đồ chỉ đường"
+        case .status: return "Hệ thống (Im lặng / Đèn pin / Face ID)"
+        case .transfer: return "Theo dõi (Chuyến bay / Giao hàng)"
         }
     }
 }
