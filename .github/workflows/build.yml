@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15-intel
@@ -23,8 +26,6 @@ jobs:
 
       - name: Fix Source Folders
         run: |
-          echo "=== Current files ==="
-          find . -not -path './.git/*' -type f
           mkdir -p _clean/Shared _clean/Widget _clean/App
           ATTR_FILE=$(find . -not -path './.git/*' -not -path './_clean/*' -iname "*Attributes*.swift" | head -n 1)
           WIDGET_FILE=$(find . -not -path './.git/*' -not -path './_clean/*' -iname "*Widget*.swift" | head -n 1)
@@ -38,8 +39,6 @@ jobs:
           cp "$APP_FILE" _clean/App/IslandSpoofApp.swift
           rm -rf Sources
           mv _clean Sources
-          echo "=== Cleaned Sources ==="
-          find Sources -type f
 
       - name: Install XcodeGen
         run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
@@ -64,11 +63,22 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/IslandSpoof.app Payload/
-          ls -la Payload/IslandSpoof.app/PlugIns/
           zip -r IslandSpoof.ipa Payload
 
-      - name: Upload IPA Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: IslandSpoof-IPA
-          path: IslandSpoof.ipa
+      - name: Publish Direct IPA Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" IslandSpoof.ipa --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" IslandSpoof.ipa \
+              --repo "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "IslandSpoof #${{ github.run_number }}" \
+              --notes "Bấm vào IslandSpoof.ipa bên dưới để tải trực tiếp." \
+              --latest
+          fi
+          echo "### File IPA tải trực tiếp" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Bấm vào đây để tải IslandSpoof.ipa](https://github.com/${{ github.repository }}/releases/download/${TAG}/IslandSpoof.ipa)" >> "$GITHUB_STEP_SUMMARY"
