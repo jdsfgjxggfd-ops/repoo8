@@ -9,6 +9,12 @@ struct IslandSpoofWidgetBundle: WidgetBundle {
     }
 }
 
+private struct BottomLeftClip: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: 0, y: rect.midY, width: rect.midX, height: rect.height / 2))
+    }
+}
+
 struct IslandSpoofLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: IslandAttributes.self) { context in
@@ -35,11 +41,62 @@ struct IslandSpoofLiveActivity: Widget {
         }
     }
 
+    // MARK: - Native Hotspot Vector Icon (vẽ chuẩn tỷ lệ 2 vòng móc tròn đầy)
+
+    private func nativeHotspotIcon(scale: CGFloat = 1.0) -> some View {
+        let color = Color(red: 0.23, green: 0.91, blue: 0.46)
+        let ringW: CGFloat = 14.2 * scale
+        let ringH: CGFloat = 11.2 * scale
+        let strokeW: CGFloat = 2.4 * scale
+        let gap: CGFloat = 1.4 * scale
+        let dx: CGFloat = 3.8 * scale
+        let dy: CGFloat = 2.9 * scale
+        let canvasW: CGFloat = 26 * scale
+        let canvasH: CGFloat = 20 * scale
+
+        return ZStack {
+            // Vòng dưới-phải
+            Capsule()
+                .stroke(color, lineWidth: strokeW)
+                .frame(width: ringW, height: ringH)
+                .offset(x: dx, y: dy)
+
+            // Vòng trên-trái đè lên vòng dưới-phải ở điểm giao trên
+            Capsule()
+                .stroke(.black, lineWidth: strokeW + gap * 2)
+                .frame(width: ringW, height: ringH)
+                .offset(x: -dx, y: -dy)
+
+            Capsule()
+                .stroke(color, lineWidth: strokeW)
+                .frame(width: ringW, height: ringH)
+                .offset(x: -dx, y: -dy)
+
+            // Móc ngược nhánh trái của vòng dưới-phải đè lên ở điểm giao dưới
+            ZStack {
+                Capsule()
+                    .stroke(.black, lineWidth: strokeW + gap * 2)
+                    .frame(width: ringW, height: ringH)
+                    .offset(x: dx, y: dy)
+
+                Capsule()
+                    .stroke(color, lineWidth: strokeW)
+                    .frame(width: ringW, height: ringH)
+                    .offset(x: dx, y: dy)
+            }
+            .frame(width: canvasW, height: canvasH)
+            .clipShape(BottomLeftClip())
+        }
+        .frame(width: canvasW, height: canvasH)
+    }
+
     // MARK: - Minimal
 
     @ViewBuilder
     private func minimalView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
+        case .hotspot:
+            nativeHotspotIcon(scale: 0.72)
         case .music:
             musicArtwork(color: state.tint.color, icon: state.iconName, size: 17, radius: 4)
         case .battery:
@@ -59,13 +116,8 @@ struct IslandSpoofLiveActivity: Widget {
     private func compactLeadingView(state: IslandAttributes.ContentState) -> some View {
         switch state.style {
         case .hotspot:
-            Image(systemName: "personalhotspot")
-                .resizable()
-                .scaledToFit()
-                .font(.system(size: 22, weight: .bold))
-                .frame(width: 26, height: 20)
-                .foregroundStyle(Color(red: 0.22, green: 0.89, blue: 0.44))
-                .padding(.leading, 2)
+            nativeHotspotIcon(scale: 1.0)
+                .padding(.leading, 3)
 
         case .music:
             musicArtwork(color: state.tint.color, icon: state.iconName, size: 18, radius: 4)
@@ -259,11 +311,9 @@ struct IslandSpoofLiveActivity: Widget {
                 .padding(.top, 2)
 
         case .hotspot:
-            Image(systemName: "personalhotspot")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Color(red: 0.22, green: 0.89, blue: 0.44))
+            nativeHotspotIcon(scale: 1.35)
                 .padding(.leading, 10)
-                .padding(.top, 4)
+                .padding(.top, 6)
 
         case .battery:
             Image(systemName: batterySymbol(for: state))
@@ -350,7 +400,7 @@ struct IslandSpoofLiveActivity: Widget {
         case .hotspot:
             Text("Đang bật")
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Color(red: 0.22, green: 0.89, blue: 0.44))
+                .foregroundStyle(Color(red: 0.23, green: 0.91, blue: 0.46))
                 .padding(.trailing, 10)
                 .padding(.top, 8)
 
